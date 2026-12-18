@@ -35,7 +35,7 @@ def _resize32(luma: npt.NDArray[np.uint8]) -> npt.NDArray[np.float64]:
     h, w = luma.shape
     rows = ((np.arange(_SIZE) + 0.5) * h / _SIZE).astype(np.intp)
     cols = ((np.arange(_SIZE) + 0.5) * w / _SIZE).astype(np.intp)
-    return luma[np.ix_(rows, cols)].astype(np.float64)
+    return np.asarray(luma[np.ix_(rows, cols)], dtype=np.float64)
 
 
 def phash(frame: npt.NDArray[np.uint8]) -> int:

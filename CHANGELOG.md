@@ -12,6 +12,12 @@ Format follows Keep a Changelog; versioning follows SemVer.
   with a debug key that the CI runner generated afresh, so no release could
   update the one before it. Without the secrets the workflow still produces
   `adhush-<ver>-android-debug.apk` as before.
+### Fixed
+- The `check` job (ruff, mypy, pytest), which the release workflow also runs
+  before it builds anything, passes again with current ruff, mypy and numpy.
+  Three `# noqa: DTZ…` comments named rules this project does not enable,
+  which ruff now reports as unused, and two nearest-neighbour resize helpers
+  returned an indexing result that current numpy stubs type as `Any`.
 
 ## [0.28.5] - 2026-09-20
 ### Changed
