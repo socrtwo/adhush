@@ -93,13 +93,35 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Android core tests and debug APK
+      # A release build needs the signing keystore. Without it the job falls back
+      # to the debug build it has always produced.
+      - name: Android core tests and APK
         working-directory: platforms/android
-        run: ./gradlew :core:test :app:assembleDebug --no-daemon
-      - name: Name the APK by version
+        env:
+          HAVE_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        run: |
+          ./gradlew :core:test --no-daemon
+          if [ "$HAVE_KEYSTORE" = "true" ] && ./gradlew :app:assembleRelease --no-daemon; then
+            echo "APK_VARIANT=release" >> "$GITHUB_ENV"
+          else
+            if [ "$HAVE_KEYSTORE" = "true" ]; then
+              echo "::warning::assembleRelease failed; shipping the debug variant, signed with the release key."
+            fi
+            ./gradlew :app:assembleDebug --no-daemon
+            echo "APK_VARIANT=debug" >> "$GITHUB_ENV"
+          fi
+      - name: Sign the APK and name it by version
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           version="${GITHUB_REF_NAME#v}"
-          cp platforms/android/app/build/outputs/apk/debug/app-debug.apk "dist/adhush-${version}-android-debug.apk"
+          suffix=""
+          if [ "$APK_VARIANT" = "debug" ]; then suffix="-debug"; fi
+          apk="$(find "platforms/android/app/build/outputs/apk/$APK_VARIANT" -name '*.apk' | head -n 1)"
+          bash .github/scripts/sign-android-apk.sh "$apk" "dist/adhush-${version}-android${suffix}.apk"
       - name: "Bundle the web front end (also the iOS install, via Add to Home Screen)"
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -154,7 +176,7 @@ jobs:
 
           | Platform | File |
           |---|---|
-          | Android (phone app) | `adhush-<ver>-android-debug.apk` — sideload |
+          | Android (phone app) | `adhush-<ver>-android.apk` — sideload (`-android-debug.apk` if built without the signing keystore) |
           | iOS / any phone (web app) | open `http://<core>:8675/` in Safari or Chrome → Add to Home Screen; the page is in `adhush-web-<ver>.zip` |
           | Windows 10/11 x64 | `adhush-<ver>-windows-x64.zip` — `adhush.exe` (terminal) and `adhushw.exe` (silent, for the logon task) |
           | macOS (Apple silicon) | `adhush-<ver>-macos-arm64.zip` — Intel Macs: the wheel |
@@ -173,4 +195,4 @@ jobs:
             dist/*.whl
             dist/*.tar.gz
             dist/*.zip
-            dist/adhush-*-android-debug.apk
+            dist/adhush-*-android*.apk
