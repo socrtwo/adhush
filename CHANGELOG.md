@@ -3,6 +3,22 @@
 All notable changes to this project are documented here.
 Format follows Keep a Changelog; versioning follows SemVer.
 
+## [Unreleased]
+### Changed
+- Release workflow: the Android APK is a release build signed with the
+  keystore held in the `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+  `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` repository secrets, and is
+  named `adhush-<ver>-android.apk`. Every release up to 0.28.5 was signed
+  with a debug key that the CI runner generated afresh, so no release could
+  update the one before it. Without the secrets the workflow still produces
+  `adhush-<ver>-android-debug.apk` as before.
+### Fixed
+- The `check` job (ruff, mypy, pytest), which the release workflow also runs
+  before it builds anything, passes again with current ruff, mypy and numpy.
+  Three `# noqa: DTZ…` comments named rules this project does not enable,
+  which ruff now reports as unused, and two nearest-neighbour resize helpers
+  returned an indexing result that current numpy stubs type as `Any`.
+
 ## [0.28.5] - 2026-09-20
 ### Changed
 - Android: the remote is its own tab (Home, Remote, TV, Methods, Log;

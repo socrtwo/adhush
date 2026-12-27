@@ -35,7 +35,7 @@ carries a build for each platform. Pick yours:
 
 | You have | Download | Then |
 |---|---|---|
-| **An Android phone** | `adhush-<ver>-android-debug.apk` | sideload it, press the wizard; `platforms/android/README.md` |
+| **An Android phone** | `adhush-<ver>-android.apk` (`-android-debug.apk` on releases up to 0.28.5) | sideload it, press the wizard; `platforms/android/README.md` |
 | **An iPhone or iPad** | nothing to install: open the core's address in Safari, Share → *Add to Home Screen* | the page is a PWA; it needs a core running somewhere on the network |
 | **Windows 10/11** | `adhush-<ver>-windows-x64.zip` | unzip; `adhush.exe init`, edit `config\adhush.toml`, `adhush.exe doctor`, `adhush.exe run`; `adhush.exe service install` starts it at logon (silently, via `adhushw.exe`) |
 | **A Mac (Apple silicon)** | `adhush-<ver>-macos-arm64.zip` | unzip; `./adhush init` … `./adhush service install`. Intel Mac: the wheel |

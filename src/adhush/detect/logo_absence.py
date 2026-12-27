@@ -68,7 +68,7 @@ def _resize_nearest(
     h, w = arr.shape
     rows = ((np.arange(shape[0]) + 0.5) * h / shape[0]).astype(np.intp)
     cols = ((np.arange(shape[1]) + 0.5) * w / shape[1]).astype(np.intp)
-    return arr[np.ix_(rows, cols)]
+    return np.asarray(arr[np.ix_(rows, cols)], dtype=np.float64)
 
 
 class LogoAbsenceDetector(Detector):
